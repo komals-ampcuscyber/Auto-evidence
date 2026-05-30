@@ -1,0 +1,25 @@
+---
+description: GRACE architecture principles — API-first, read-only connectors, SCF master, no AI evidence
+alwaysApply: true
+---
+
+# GRACE Architecture Principles
+
+Follow these rules for all GRACE work. Map changes to the listed code paths.
+
+1. **API-first** — UI and workers call FastAPI (`backend/app/api/`); no direct DB from frontend.
+2. **One connector per provider** — Register only in `backend/app/connectors/registry.py`; one module per provider.
+3. **Read-only access** — Connectors use read-only scopes; document in `read_only_scopes` on each connector.
+4. **No write/admin unless required for read** — Never request AdministratorAccess, write, or delete scopes by default.
+5. **Raw before normalize** — Orchestrator: `RawEvidenceStore.store_batch()` then `NormalizationEngine` (`orchestrator.py`).
+6. **Assessments trace to raw evidence** — Findings must include `raw_evidence` via `pipeline/assessment/lineage.py`.
+7. **No AI evidence** — Never call LLMs to fetch, generate, or fabricate evidence. Connectors only call provider APIs.
+8. **Connectors do not decide compliance** — Connectors return API payloads only; no Pass/Fail in connector code.
+9. **Assessment engine decides status** — Only `ControlAssessmentEngine` + `determine_status()` assign Pass/Fail/Partial/Manual Review.
+10. **SCF is master** — Assess against `SCF` controls in `control_mapping/seed.py`; `ComplianceControl.framework == "SCF"`.
+11. **Frameworks are reporting views** — ISO/SOC2/PCI/HIPAA/NIST live in `FrameworkControlView` only, not assessment logic.
+12. **Human review for process controls** — `PROCESS_BASED_SCF_CONTROLS` (CHG-01, POL-03) require review-queue approval before Pass.
+13. **Confidence and coverage** — Every assessment exposes `coverage_percent`, `confidence`, `confidence_reason`.
+14. **Simple business UI** — Plain language, status badges, no auditor jargon in `frontend/src/pages/`.
+
+When adding a provider: implement `StandardConnector` in `connectors/base.py`, add registry entry, seed SCF mappings, never skip raw storage.

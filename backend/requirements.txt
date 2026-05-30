@@ -1,0 +1,36 @@
+# GRACE Backend - Compliance Evidence Platform
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+alembic==1.14.0
+psycopg2-binary==2.9.10
+pydantic==2.10.3
+pydantic-settings==2.7.0
+celery==5.4.0
+redis==5.2.1
+httpx==0.28.1
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+cryptography==44.0.0
+
+# Secret Manager backends
+azure-keyvault-secrets==4.9.0
+google-cloud-secret-manager==2.22.0
+hvac==2.3.0
+
+# Provider SDKs (read-only evidence collection)
+boto3==1.35.76
+azure-identity==1.19.0
+azure-mgmt-resource==23.2.0
+google-cloud-asset==3.28.0
+google-auth==2.37.0
+google-api-python-client==2.155.0
+PyGithub==2.5.0
+jira==3.8.0
+# Object storage for large raw evidence payloads
+azure-storage-blob==12.24.0
+google-cloud-storage==2.19.0
+# Report export
+openpyxl==3.1.5
+reportlab==4.2.5

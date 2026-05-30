@@ -1,0 +1,81 @@
+{
+  "tenant_id": "demo-tenant",
+  "integrations": [
+    {
+      "name": "AWS Testing",
+      "provider": "aws",
+      "auth_type": "iam_access_key",
+      "credentials": {
+        "access_key_id": "AKIA...",
+        "secret_access_key": "..."
+      },
+      "config": { "region": "us-east-1" },
+      "trigger_sync": true
+    },
+    {
+      "name": "Azure Production",
+      "provider": "azure",
+      "auth_type": "service_principal",
+      "credentials": {
+        "tenant_id": "00000000-0000-0000-0000-000000000000",
+        "client_id": "00000000-0000-0000-0000-000000000000",
+        "client_secret": "..."
+      },
+      "config": {
+        "subscription_ids": ["00000000-0000-0000-0000-000000000000"]
+      }
+    },
+    {
+      "name": "GCP",
+      "provider": "gcp",
+      "auth_type": "service_account",
+      "credentials": {
+        "service_account_json": { "type": "service_account", "project_id": "...", "private_key": "...", "client_email": "..." }
+      },
+      "config": { "project_id": "your-gcp-project" }
+    },
+    {
+      "name": "GitHub Org",
+      "provider": "github",
+      "auth_type": "personal_access_token",
+      "credentials": { "token": "github_pat_..." },
+      "config": { "organization": "your-org" }
+    },
+    {
+      "name": "Jira",
+      "provider": "jira",
+      "auth_type": "api_token",
+      "credentials": {
+        "server_url": "https://your-domain.atlassian.net",
+        "email": "you@example.com",
+        "api_token": "..."
+      },
+      "config": { "lookback_days": 90 }
+    },
+    {
+      "name": "Google Drive",
+      "provider": "google_drive",
+      "auth_type": "oauth",
+      "credentials": {
+        "access_token": "...",
+        "refresh_token": "...",
+        "client_id": "...apps.googleusercontent.com",
+        "client_secret": "...",
+        "email": "admin@example.com"
+      }
+    },
+    {
+      "name": "Google Workspace",
+      "provider": "google_workspace",
+      "auth_type": "oauth",
+      "credentials": {
+        "access_token": "...",
+        "refresh_token": "...",
+        "client_id": "...apps.googleusercontent.com",
+        "client_secret": "...",
+        "email": "admin@example.com"
+      },
+      "config": { "domain": "example.com" }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: grace
+      POSTGRES_PASSWORD: grace
+      POSTGRES_DB: grace
+    ports:
+      - "5432:5432"
+    volumes:
+      - grace_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grace -d grace"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://grace:grace@postgres:5432/grace
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_ENCRYPTION_KEY: change-me-in-production-32chars!!
+      LOCAL_SECRETS_PATH: /data/grace-secrets
+      EVIDENCE_STORAGE_BACKEND: local
+      LOCAL_EVIDENCE_PATH: /data/grace-evidence
+      SCF_MATRIX_PATH: /app/data/SCF_2026_Evidence_Cloud_Matrix.xlsx
+    volumes:
+      - grace_secrets:/data/grace-secrets
+      - grace_evidence:/data/grace-evidence
+      - ./backend/data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://grace:grace@postgres:5432/grace
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_ENCRYPTION_KEY: change-me-in-production-32chars!!
+      LOCAL_SECRETS_PATH: /data/grace-secrets
+      EVIDENCE_STORAGE_BACKEND: local
+      LOCAL_EVIDENCE_PATH: /data/grace-evidence
+      SCF_MATRIX_PATH: /app/data/SCF_2026_Evidence_Cloud_Matrix.xlsx
+    volumes:
+      - grace_secrets:/data/grace-secrets
+      - grace_evidence:/data/grace-evidence
+      - ./backend/data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: celery -A app.jobs.tasks.celery_app worker --loglevel=info -Q evidence_jobs,scheduler,celery
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://grace:grace@postgres:5432/grace
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_ENCRYPTION_KEY: change-me-in-production-32chars!!
+      LOCAL_SECRETS_PATH: /data/grace-secrets
+      EVIDENCE_STORAGE_BACKEND: local
+      LOCAL_EVIDENCE_PATH: /data/grace-evidence
+      SCF_MATRIX_PATH: /app/data/SCF_2026_Evidence_Cloud_Matrix.xlsx
+    volumes:
+      - grace_secrets:/data/grace-secrets
+      - grace_evidence:/data/grace-evidence
+      - ./backend/data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: celery -A app.jobs.tasks.celery_app beat --loglevel=info
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY: http://api:8000
+    depends_on:
+      - api
+
+volumes:
+  grace_pg_data:
+  grace_secrets:
+  grace_evidence:

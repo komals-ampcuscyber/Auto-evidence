@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+backend/.venv/
+.env
+integrations.local.json
+*.pem
+*.key
+service-account*.json
+*.enc
+
+# Local runtime data (credentials, evidence blobs)
+grace_secrets/
+grace_evidence/
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
